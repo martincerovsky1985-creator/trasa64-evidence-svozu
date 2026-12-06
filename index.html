@@ -169,7 +169,7 @@ footer{font-size:12px;color:#667788;text-align:center;padding:10px}
 <button id="export" class="secondary">Zálohovat data (JSON)</button>
 <label class="secondary" style="padding:9px 12px;border:1px solid #c5ced8;border-radius:8px;cursor:pointer">Obnovit zálohu<input id="import" type="file" accept="application/json" style="display:none"></label>
 </div>
-<p class="hint">Tisk otevře samostatnou stránku. Na ní klepni na tlačítko Tisknout / Uložit jako PDF.</p>
+<p class="hint">Tisk se spustí přímo z této stránky. V nabídce iPhonu vyber Tisk nebo Uložit do Souborů jako PDF.</p>
 </section>
 <section id="printReport" aria-hidden="true"></section>
 <footer>Evidence svozů · TraSa 64</footer>
@@ -420,50 +420,20 @@ function renderPrintReport(){
  '<div class="pr-summary"><div class="pr-summary-label">Souhrn<br>za týden</div><div class="pr-card"><span>Balíky za týden</span><strong>'+fmt(bagCount)+'</strong></div><div class="pr-card"><span>Odměna za balíky</span><strong>'+fmt(bagPay)+' Kč</strong></div><div class="pr-card"><span>Sobotní boxy</span><strong>'+fmt(sat)+' Kč</strong></div><div class="pr-card"><span>Nedělní a další svozy</span><strong>'+fmt(sun)+' Kč</strong></div><div class="pr-card grand"><span>CELKEM K VÝPLATĚ</span><strong>'+fmt(bagPay+sat+sun)+' Kč</strong></div></div>'+
  '<div class="pr-footnote">'+d.customers.map((x,j)=>escHtml(x)+': '+fmt(sums[j])).join(' &nbsp; · &nbsp; ')+'</div>';
 }
-/* OPRAVENÝ TISK:
-   Otevře novou stránku přímo po klepnutí.
-   Tisk se spouští až tlačítkem v novém okně,
-   což je spolehlivější na iPhonu a v Safari. */
+/* OPRAVA TISKU:
+   Tisk se spouští přímo v aktuální stránce.
+   Není potřeba otevírat nové okno, které Safari na iPhonu může blokovat. */
 $('print').addEventListener('click',()=>{
  try{
   renderPrintReport();
-  const report=$('printReport').innerHTML;
-  const styles=Array.from(document.querySelectorAll('style')).map(s=>s.textContent).join('\n');
-  const printWindow=window.open('','_blank');
-  if(!printWindow){
-   alert('Safari zablokovalo nové okno. Otevři aplikaci přímo v Safari a povol vyskakovací okna.');
+  if(typeof window.print!=='function'){
+   alert('Tisk není v tomto prohlížeči dostupný. Otevři aplikaci přímo v Safari.');
    return;
   }
-  printWindow.document.open();
-  printWindow.document.write(`<!doctype html>
-<html lang="cs">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TraSa 64 – Týdenní přehled</title>
-<style>
-${styles}
-#printReport{display:block!important}
-body{background:#fff!important;margin:0;padding:0}
-.print-actions{position:sticky;top:0;z-index:10;padding:10px;background:#173b32;text-align:center}
-.print-actions button{background:#fff;color:#173b32;border:0;border-radius:8px;padding:12px 18px;font-size:16px;font-weight:700}
-@media print{.print-actions{display:none!important}}
-</style>
-</head>
-<body>
-<div class="print-actions">
-<button onclick="window.print()">Tisknout / Uložit jako PDF</button>
-</div>
-<main style="max-width:none;margin:0;padding:10px">
-<section id="printReport" style="display:block!important">${report}</section>
-</main>
-</body>
-</html>`);
-  printWindow.document.close();
-  printWindow.focus();
+  window.print();
  }catch(error){
-  console.error(error);
-  alert('Chyba tisku: '+(error&&error.message?error.message:error));
+  console.error('Chyba tisku:',error);
+  alert('Tisk se nepodařilo spustit: '+(error&&error.message?error.message:error));
  }
 });
 $('export').onclick=()=>{
