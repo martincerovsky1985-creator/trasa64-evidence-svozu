@@ -261,8 +261,20 @@ function renderPrintReport(){
  '<div class="pr-layout"><div class="pr-panel"><h2>▣ &nbsp; Balíky během týdne</h2>'+daily+'</div><div><div class="pr-panel"><h2>▣ &nbsp; Sobotní boxy</h2>'+routeTable(d.saturday,'Celkem za sobotní boxy',sat)+'</div><div class="pr-panel"><h2>▦ &nbsp; Nedělní a další svozy</h2>'+routeTable(d.sunday,'Celkem za nedělní a další svozy',sun)+'</div></div></div>'+
  '<div class="pr-summary"><div class="pr-summary-label">Souhrn<br>za týden</div><div class="pr-card"><span>Balíky za týden</span><strong>'+fmt(bagCount)+'</strong></div><div class="pr-card"><span>Odměna za balíky</span><strong>'+fmt(bagPay)+' Kč</strong></div><div class="pr-card"><span>Sobotní boxy</span><strong>'+fmt(sat)+' Kč</strong></div><div class="pr-card"><span>Nedělní a další svozy</span><strong>'+fmt(sun)+' Kč</strong></div><div class="pr-card grand"><span>CELKEM K VÝPLATĚ</span><strong>'+fmt(bagPay+sat+sun)+' Kč</strong></div></div>'+
  '<div class="pr-footnote">'+d.customers.map((x,j)=>escHtml(x)+': '+fmt(sums[j])).join(' &nbsp; · &nbsp; ')+'</div>';
-}
-$('print').onclick=()=>{renderPrintReport();window.print()};
+}$('print').addEventListener('click',()=>{
+  try {
+    renderPrintReport();
+    if (typeof window.print !== 'function') {
+      alert('Otevři aplikaci přímo v Safari a zkus tisk znovu.');
+      return;
+    }
+    window.print();
+  } catch(error) {
+    console.error(error);
+    alert('Chyba tisku: ' + error.message);
+  }
+});
+ 
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({weeks:store,contacts:contactBook},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zalohovani-evidence-svozu.json';a.click();URL.revokeObjectURL(a.href)};
 $('import').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj||typeof obj!=='object')throw Error();if(obj.weeks){store=obj.weeks;contactBook=obj.contacts||{}}else{store=obj;contactBook={}}Object.values(store).forEach(normalize);save();loadWeek(Object.keys(store).sort()[0]);renderContacts();alert('Záloha byla obnovena.')}catch(err){alert('Soubor se nepodařilo načíst.')}e.target.value=''};
 loadWeek(current);renderContacts();
